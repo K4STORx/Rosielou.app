@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rosie's Temperature Blanket Design</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46'%3E%3Ccircle cx='23' cy='23' r='21' fill='%23813D53'/%3E%3Cpath d='M6 14q18 2 33 22M4 24q16 0 25 19M14 5q18 6 28 22M10 38Q14 16 36 8M20 43Q20 22 42 16' fill='none' stroke='%23fff' stroke-opacity='.7' stroke-width='2.500'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Hepta+Slab:wght@500;700&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --paper:#1F3A2A; --card:#FBF6E9; --ink:#2B2A1E; --soft:#625C44; --line:#CDBF9F; --accent:#6B4526; --panel:#F3EAD6; --go:#3F6B3C; --title:#F6EED9; --on:#fff; --ongo:#fff;
+  --head:"Hepta Slab",Rockwell,"Roboto Slab",Georgia,serif;
+  --body:"Atkinson Hyperlegible",Verdana,system-ui,sans-serif;
+  --stitch:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12'%3E%3Cpath d='M0 1l8 7 8-7' fill='none' stroke='%23000' stroke-opacity='.075' stroke-width='3'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box}[hidden]{display:none!important}
+@property --s1{syntax:"<color>";inherits:true;initial-value:#BFD3E6}
+@property --s2{syntax:"<color>";inherits:true;initial-value:#EEF3F8}
+@property --h1{syntax:"<color>";inherits:true;initial-value:#234E7C}
+@property --h2{syntax:"<color>";inherits:true;initial-value:#47799F}
+.sky{display:none}.panel{border:1.500px solid var(--line)}
+header h1{color:var(--title)}#msg{color:var(--ink)}.go{background:var(--go)!important;border-color:var(--go)!important}.bar i{background-color:var(--go)!important}
+body{margin:0;background:var(--paper);height:100vh;height:100dvh;overflow:hidden;color:var(--ink);font:15px/1.4 var(--body);transition:--s1 2.500s,--s2 2.500s}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.45}
+:focus-visible{outline:3px solid #C8741A;outline-offset:2px}
+h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0}h1{font-size:1.450rem}h2{font-size:1.200rem}p{margin:0}a{color:inherit}
+.sky{position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--s1),var(--s2))}.sky canvas{opacity:.65;transition:opacity 2s}.pale .sky canvas{opacity:.3}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wrap{height:100%;max-width:1500px;margin:auto;padding:12px 18px 16px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}header h1{margin-right:auto}
+.btn{background:var(--card);border:1.500px solid var(--line);border-radius:7px;padding:5px 12px;min-height:36px}.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn[aria-pressed=true],.btn[aria-current=true],.go{background:var(--accent);border-color:var(--accent);color:var(--on)}.go{color:var(--ongo)}
+.home{display:inline-flex;align-items:center;text-decoration:none}.tabs,.years,#years{display:flex;gap:5px}.link{background:none;border:0;padding:2px 0;text-decoration:underline;text-underline-offset:3px}
+.muted{color:var(--soft);font-size:.88rem}#msg:not(:empty){background:#fff;border-left:5px solid #C8741A;padding:7px 12px}
+.view{flex:1;min-height:0;display:grid;gap:14px}.panel{background:var(--panel);border-radius:10px;padding:14px 16px;min-height:0;overflow:auto}
+#v-today{grid-template-rows:minmax(0,1fr)}
+.hero{position:relative;overflow:hidden;border-radius:14px;color:#fff;background:linear-gradient(115deg,var(--h1),var(--h2));transition:--h1 2.500s,--h2 2.500s,color 1.500s}
+.hero canvas{transition:opacity 2s}.hero.fc{color:var(--ink)}.hero.fc>canvas{opacity:.5}
+.heroin{position:relative;height:100%;padding:18px 24px 34px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.dnav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dnav h2{font-size:1.400rem}.dnav .btn{color:var(--ink)}.tag.fin{border-style:solid;background:#fff;color:#2B2A1E;font-weight:700}.tag{border:1.500px dashed currentColor;border-radius:6px;padding:2px 9px}
+.now1{font:700 clamp(3.500rem,13vh,7rem)/1 var(--head);margin:6px 0}.chipw,.chip{display:flex;gap:9px;align-items:center;font-size:1.080rem}.chip{margin-top:9px;font-weight:700}.chip i{width:46px;height:28px;border-radius:4px;border:2px solid currentColor;background-image:var(--stitch)}
+.weekw{position:relative}.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.week button{border:2px solid transparent;border-radius:9px;background:rgba(10,14,35,.55);color:#fff;padding:7px 3px;display:grid;justify-items:center;gap:2px;font-size:.9rem}.week button.ahead{border:2px dashed rgba(255,255,255,.45)}.week button[aria-current]{border:4px solid #FFD42E;background:rgba(10,14,20,.82);box-shadow:0 0 18px rgba(255,212,46,.55);transform:translateY(-6px)}.week button:disabled{opacity:.6}.week b{font:700 1.200rem var(--head)}.week i{width:92%;height:clamp(30px,5.500vh,50px);display:grid;place-items:center;font-style:normal;font-weight:700;line-height:1.05;border-radius:6px;border:1.500px solid rgba(255,255,255,.75);background-image:var(--stitch);overflow:hidden}
+.herorow{display:flex;align-items:center;gap:clamp(18px,2.500vw,40px)}.yname{margin-top:8px}.yname b{display:block;font:700 1.700rem/1.15 var(--head)}.herorow .pick{width:290px;max-width:100%;margin:8px 0}.herorow .pick button{border-color:transparent}.herorow .pick button[aria-pressed=true]{border-color:#fff}.dayyarn{display:grid;justify-items:center;text-align:center}.dayyarn svg{display:block;width:clamp(150px,36vh,380px);border-radius:14px;box-shadow:0 6px 26px rgba(10,10,30,.35)}
+.ic{width:22px;height:22px;flex:none}
+
+
+#ball{position:absolute;inset:auto 0 clamp(80px,14vh,125px) 0;height:120px;pointer-events:none}#ball.r{transform:scaleX(-1)}#ball svg{position:absolute;width:120px;left:-125px;animation:roll 2.600s ease-in-out both}#ball i{position:absolute;left:0;bottom:3px;height:6px;border-radius:3px;width:100%;transform-origin:left;animation:strand 3.600s ease-in-out both}
+@keyframes roll{to{left:calc(100% + 10px);transform:rotate(1440deg)}}@keyframes strand{0%{transform:scaleX(0)}72%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+.progress{display:grid;grid-template-columns:auto 1fr auto;gap:0 16px;align-items:center}.progress .cnt{position:relative;font:700 1.350rem var(--head)}.progress .rdy{grid-column:1/-1}.plus{position:absolute;z-index:3;left:calc(100% + 8px);top:-8px;color:#fff;background:var(--go);border-radius:20px;padding:2px 13px;font-size:1.350rem;pointer-events:none;animation:plus 1.300s ease-out both}@keyframes plus{0%{opacity:0;transform:translateY(12px) scale(.6)}25%{opacity:1;transform:scale(1.250)}100%{opacity:0;transform:translateY(-26px)}}
+.designs{display:flex;gap:6px;overflow-x:auto;flex:none;padding:3px}.designs button{border:2px solid var(--line);border-radius:8px;background:var(--card);padding:5px 4px 3px;flex:1 0 70px;font-size:.76rem;display:grid;justify-items:center;gap:2px}.designs button svg{height:36px!important;width:48px!important;pointer-events:none}.designs button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);font-weight:700}.bhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.day.set .muted{color:inherit}.day .muted{font-size:.78rem}.day.out{opacity:.6}.pick.two{grid-template-columns:1fr 1fr}#cres{display:grid;gap:6px;margin:10px 0;max-height:45vh;overflow:auto}#cres button{text-align:left}#cq{flex:1;padding:8px 10px;min-width:0}input[type=date]{border:1.500px solid var(--soft);border-radius:4px;padding:3px 7px;background:#fff}.rm{border:0;background:none;text-decoration:underline;padding:4px}
+.bar{height:14px;border-radius:7px;background:#fff;border:1.500px solid var(--line);overflow:hidden;margin:5px 0}.bar i{display:block;height:100%;background:var(--accent) var(--stitch);transition:width .8s}.go{font-weight:700;padding:10px 20px}
+.cal{display:flex;flex-direction:column;gap:8px}.monthbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.monthbar h2{min-width:9.500em;text-align:center;font-size:1.400rem}.arrow{font-size:1.250rem;padding:0;width:40px}.setall{display:flex;gap:5px;align-items:center;margin-left:auto;flex-wrap:wrap}select{border:1.500px solid var(--line);border-radius:7px;padding:5px;min-height:36px;background:#fff}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);grid-template-rows:auto;gap:5px}.dow{font-weight:700;font-size:.85rem;padding-left:4px}
+.day{position:relative;background:#FFFDF6;border:1.500px solid var(--line);border-radius:5px;padding:5px 9px;overflow:hidden;min-height:0}.day.set{background-color:var(--c);background-image:var(--stitch);border-color:transparent;color:var(--t)}.day.fc{border:2px dashed var(--c)}.day.now{border:3px solid var(--c,var(--accent))}
+.top,.mid{display:flex;justify-content:space-between;align-items:center;gap:4px}.num{font-weight:700}.big{font:700 clamp(1.150rem,3.300vh,1.700rem)/1.1 var(--head)}.yarn{font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spec{position:absolute;right:9px;bottom:3px;font-size:.95rem}.open{position:absolute;inset:0;background:none;border:0}.day input{position:relative;z-index:1;width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.jump{border:1.500px dashed var(--soft);background:none;border-radius:5px;font-family:var(--head)}.jump:hover{background:#fff}.jump .short{display:none}
+#grid.turn{animation:turn .45s}@keyframes turn{from{opacity:0;transform:translateX(var(--dir,24px))}}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 470px;gap:14px}.main.cmp{grid-template-columns:1fr}.cmp .side{display:none}
+.blanket{display:flex;flex-direction:column;gap:8px;overflow:hidden}#blanket{flex:1;min-height:0}#blanket svg{display:block;width:100%;height:100%}.cmp #blanket{display:grid;grid-template-columns:1fr 1fr;gap:16px}.cmp #blanket div{display:flex;flex-direction:column;min-height:0}.cmp #blanket svg{flex:1;min-height:0}
+.sq,.bl{cursor:pointer}.sq:hover .hit,.bl:hover .hit{stroke:#2B2A1E;stroke-width:1.6}.acts{display:flex;flex-wrap:wrap;gap:6px}
+.keyhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);font-size:.9rem}td.n,th.n{text-align:right}.sw{width:48px;height:22px;border-radius:3px;background-image:var(--stitch);border:1px solid rgba(0,0,0,.12)}
+input[type=number],input[type=text],textarea{border:1.500px solid var(--soft);border-radius:4px;padding:3px 7px;background:#fff}input[type=number]{width:5.200em}table input[type=text]{width:8.500em}input[type=color]{width:48px;height:28px;padding:1px}
+.sets{grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;overflow:auto}.sets .panel{display:grid;gap:10px;align-content:start}.themes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.theme{border:2px solid var(--line);border-radius:9px;padding:0;overflow:hidden;background:var(--card);text-align:left}.theme[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}.theme i{display:flex;height:38px}.theme i u{flex:1}.theme span{display:block;padding:5px 9px;font-weight:700}.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}.opt input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:none}.opt input[type=text]{width:9em}.opt{padding:4px 0}.opt small{display:block;color:var(--soft)}
+.tools{grid-template-columns:minmax(0,1.700fr) minmax(0,1fr)}.tools>div{display:grid;gap:14px;align-content:start;min-height:0;overflow:auto}
+.calcin{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px 14px}.item{border-bottom:7px solid #A37B55;padding-bottom:5px;font-size:.86rem}.item svg{width:100%;height:46px;display:block}.item b{font-size:.95rem}.low{color:#8A1538;font-weight:700}
+dialog{border:0;border-radius:10px;padding:18px;width:min(400px,94vw);max-height:94dvh;color:var(--ink);background:var(--card)}dialog::backdrop{background:rgba(18,32,22,.6)}dialog .day{margin:10px 0;padding:12px}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:10px 0}.stage{grid-template-columns:repeat(4,1fr)}.pick button{border:1.500px solid var(--line);background:#fff;color:var(--ink);border-radius:5px;padding:6px 0;font-size:.85rem}.pick b{display:block;font-size:1.050rem}.pick button[aria-pressed=true]{background:var(--ink);color:#fff}
+.extra{display:grid;gap:7px;margin-bottom:10px}.extra label{display:grid;gap:2px}.extra textarea{min-height:60px}
+
+
+
+.party{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9}.party i{position:absolute;top:-20px;width:11px;height:15px;border-radius:2px;animation:fall 3.400s ease-in both}.party b{position:absolute;top:22%;left:50%;transform:translateX(-50%);background:var(--card);color:var(--ink);padding:14px 26px;border-radius:12px;font:700 1.500rem var(--head)}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.still *,.still{transition:none!important}.still *{animation-duration:.01s!important;animation-iteration-count:1!important}
+@media(min-width:901px) and (max-height:760px){.heroin{padding:10px 20px 12px;gap:4px}.dayyarn svg{width:33vh}.yname{margin-top:2px}.yname b{font-size:1.250rem}.herorow .pick{margin:4px 0}.herorow .pick button{padding:1px 0}.now1{font-size:3rem;margin:0}.week button{padding:4px 3px;gap:1px}}
+@media(max-width:900px),(max-height:560px){body{height:auto;overflow:auto}.wrap{height:auto;padding:10px 10px 70px}.tabs{position:fixed;z-index:4;bottom:0;left:0;right:0;background:var(--paper);border-top:1px solid var(--line);padding:8px;justify-content:center}.main,.tools,.sets{grid-template-columns:minmax(0,1fr)}.tabs .btn{padding:5px 8px;font-size:.84rem;min-height:44px}.view{flex:none}.hero{min-height:520px}.heroin{min-height:520px;padding:14px 12px 34px}.week{gap:3px}.week button{font-size:.75rem}.week b{font-size:1rem}.week i{font-size:.62rem;width:100%}.grid .day .muted{display:none}.herorow{flex-direction:column;align-items:flex-start;gap:10px}.dayyarn svg{width:190px}.hero,.heroin{min-height:690px}.grid{grid-auto-rows:64px;gap:3px}.day{padding:3px 5px}.grid .ic,.grid .yarn,.grid .day input:not(:checked){display:none}.jump .long{display:none}.jump .short{display:inline}.monthbar h2{min-width:0;flex:1}.setall{margin:0}#blanket{flex:none}#blanket svg{height:auto}.progress{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><canvas id="skycv"></canvas></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="sun" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M19 5l-1.700 1.700M6.700 17.300L5 19"/></g>
+<path id="cl" d="M7 17a4 4 0 0 1-.3-8 5.500 5.500 0 0 1 10.500 1.200A3.500 3.500 0 0 1 17 17z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+<g id="w-clear"><use href="#sun"/></g><g id="w-part"><path d="M8 5.500A4 4 0 0 0 4 10M8 1.500v1.700M2.800 4.200l1.200 1.200M1 9.500h1.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><use href="#cl" y="3" x="2"/></g><g id="w-cloud"><use href="#cl"/></g>
+<g id="w-fog" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h14M7 12h14M3 17h13"/></g>
+<g id="w-rain"><use href="#cl" y="-4"/><path d="M8 17l-1 4M12.500 17l-1 4M17 17l-1 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+<g id="w-snow" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500L12 7l2.500-2.500M9.500 19.500L12 17l2.500 2.500" fill="none"/></g>
+<g id="w-storm"><use href="#cl" y="-4"/><path d="M13 14l-3 4.500h4L11.500 23" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></g></defs></svg>
+<div id="toast" role="status"></div>
+<div class="wrap">
+<header><a class="btn home" href="index.html">‹ Home</a><h1>Rosie's Temperature Blanket Design</h1><nav class="tabs" id="tabs" aria-label="Sections"></nav><button class="btn" id="citybtn" data-k="citybtn"></button></header>
+<div id="msg" role="status"></div>
+<section class="view" id="v-today" aria-label="Today"><div class="hero" id="hero"><canvas aria-hidden="true"></canvas><div id="ballw" aria-hidden="true"></div><div class="heroin" id="today"></div></div></section>
+<section class="view" id="v-cal" aria-label="Calendar"><div class="panel cal"><div class="progress" id="progress"></div><div class="monthbar"><button class="btn arrow" id="prev" data-k="prev">‹</button><h2 id="mname" aria-live="polite"></h2><button class="btn arrow" id="next" data-k="next">›</button><button class="btn" id="goto" data-k="goto">This month</button><div class="setall" id="setall"></div></div><div class="grid" id="grid"></div></div></section>
+<section class="view" id="v-blanket" aria-label="Blanket"><div class="main" id="main">
+ <div class="panel blanket"><div class="designs" id="designs" role="group" aria-label="Blanket design"></div><div class="bhead"><h2 id="bh"></h2><div class="acts" id="bacts"></div></div><p class="muted" id="bnote"></p><div id="blanket"></div></div>
+ <div class="panel side"><div class="keyhead"><h2 id="kh">Yarn colors</h2><div id="keybtns" class="acts"></div></div><p id="keyerr" role="alert"></p><table id="key"></table><p class="muted" id="keynote"></p></div></div></section>
+<section class="view tools" id="v-tools" aria-label="Yarn and tools"><div class="panel"><h2>Yarn shelf and calculator</h2><p class="muted">Estimates your whole blanket from the weather in the year before it starts, for the design you picked. Enter every skein you own, including ones you've started.</p>
+ <div class="calcin" id="calcin"></div><p class="muted" id="cnote"></p><div class="shelf" id="calc" style="margin-top:12px"></div></div>
+ <div><div class="panel"><h2 id="rh"></h2><div id="recs"></div></div>
+ <p class="muted panel">Temperatures are weather model estimates for <span id="srcity">your city</span>, midnight to midnight local time, so they can differ from a local thermometer. Average covers all 24 hours. Data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). City search by Open-Meteo and <a href="https://www.geonames.org/">GeoNames</a>.</p></div></section>
+<section class="view sets" id="v-settings" aria-label="Settings"><div class="panel"><h2>Page colors</h2><div class="themes" id="themes"></div><div id="custom"></div></div><div class="panel"><h2>City and start date</h2><div id="place"></div><h2 style="margin-top:8px">Look</h2><div id="opts"></div></div><div style="display:grid;gap:14px;align-content:start"><div class="panel"><h2>Yarn colors</h2><p class="muted">Add, remove or change colors and the temperatures they cover.</p><div class="acts"><button class="btn" id="yedit">Edit yarn colors</button></div></div><div class="panel"><h2>Backup</h2><p class="muted">Everything saves by itself in this browser and is here when you come back. Clearing your browser data erases it, so save a backup now and then, or to move to another device.</p><div class="acts" style="margin-top:8px"><button class="btn" id="save">Save backup</button><button class="btn" id="load">Load backup</button></div><input type="file" id="file" accept=".json,application/json" hidden></div><div class="panel"><h2>Start over</h2><p class="muted">Puts this tab back how it was. Your city, start date, blanket, notes and yarn colors stay.</p><div class="acts"><button class="btn" id="sreset">Reset settings</button></div></div></div></section>
+</div>
+<dialog id="cdlg" aria-labelledby="ch"><h2 id="ch"></h2><p id="cintro" style="margin:8px 0"></p><form id="cform" class="acts"><input type="text" id="cq" aria-label="City" placeholder="Inwood, West Virginia" autocomplete="off" required minlength="2"><button class="btn go">Search</button></form><p id="cmsg" role="status" class="muted"></p><div id="cres"></div><button class="btn" id="ccancel">Cancel</button><a class="btn home" id="chome" href="index.html">‹ Back to home</a></dialog>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><div id="dbody"></div><button class="btn" id="dclose">Close</button></dialog>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const KINDS=[["min","Cold","Coldest"],["mean","Avg","Average"],["max","Warm","Warmest"]];
+const KEY="rosie-temperature-blanket", OLDKEY="inwood-temperature-blanket";
+// from = first degree that uses this yarn (the coldest yarn also covers everything below). list = the range you gave.
+const YARNS=[
+  {name:"Plum",hex:"#705B6F",from:25,list:[null,32]},
+  {name:"Petunia",hex:"#DDD8F7",from:33,list:[34,41]},
+  {name:"Smoke",hex:"#B4BBC9",from:42,list:[43,50]},
+  {name:"Forest",hex:"#636B51",from:51,list:[52,59]},
+  {name:"Laurel",hex:"#A6B093",from:60,list:[61,68]},
+  {name:"Cloud",hex:"#F0EBE1",from:69,list:[70,75]},
+  {name:"Barely Pink",hex:"#DCCEC7",from:76,list:[77,82]},
+  {name:"Soft Rose",hex:"#DDB9C0",from:83,list:[84,90]},
+  {name:"Rich Orchid",hex:"#813D53",from:91,list:[91,97]},
+  {name:"Burgundy",hex:"#3B1C1E",from:100,list:[100,null]}
+];
+
+const BASE="#AE9F8C";   // almond, joins every square
+const MARKS={heart:"♥",star:"★"};
+const COLS=18, ROWS=20, SQUARES=COLS*ROWS;
+
+const sq18=i=>i<SQUARES?`Row ${Math.floor(i/COLS)+1}, square ${i%COLS+1}`:`Border line ${i-SQUARES+1} of 5`;
+const rowN=i=>`Row ${i+1} of 365`, roundN=i=>`Round ${i+1} of 365`;
+const DES={                                                  // g, b = starting guesses for grams per day and grams of joining yarn
+  granny:{name:"Granny squares",place:sq18,read:"Day 1 is the top left square, and the last 5 days are the border.",unit:"color center",g:5,b:5},
+  patch:{name:"Patchwork",place:sq18,read:"Day 1 is the top left square, and the last 5 days are the border.",unit:"square",g:8,b:1.5},
+  hex:{name:"Hexagons",place:i=>{const r=Math.floor(i/27)*2,q=i%27;return q<14?`Row ${r+1}, hexagon ${q+1}`:`Row ${r+2}, hexagon ${q-13}`},read:"Day 1 is the top left hexagon. Rows switch between 14 and 13 across.",unit:"hexagon",g:8,b:1.5},
+  stripes:{name:"Straight lines",place:rowN,read:"Each day is one straight row, starting at the top.",unit:"row",g:6},
+  chevron:{name:"Chevron",place:rowN,read:"Each day is one zigzag row, starting at the top.",unit:"row",g:6.5},
+  waves:{name:"Ripple waves",place:rowN,read:"Each day is one wavy row, starting at the top.",unit:"row",g:6.5},
+  corner:{name:"Corner to corner",place:i=>`Diagonal row ${i+1} of 365`,read:"Each day is one diagonal row, starting in the top left corner.",unit:"diagonal row, on average",g:6,wt:i=>{const v=(i+.5)*665/365;return Math.min(v,300,665-v)}},
+  frames:{name:"Square rounds",place:roundN,read:"Day 1 is the center, and each day is one round outward.",unit:"round, on average",g:6,wt:i=>i+.5},
+  circle:{name:"Circle rounds",place:roundN,read:"Day 1 is the center, and each day is one round outward.",unit:"round, on average",g:6,wt:i=>i+.5}};
+
+/* ---------- saved data ---------- */
+const fresh=()=>({v:1,choice:{},done:{},temps:{},base:BASE,wx:{},notes:{},special:{},lock:{},city:null,start:null,design:"granny",baseName:"Almond",ownBase:0,yd:285,gm:127.5,gd:{},gbd:{},size:null,set:SET0(),backup:null,view:null,motion:null,yarns:YARNS.map(y=>({...y,own:0}))});
+const THEMES={
+  forest:["Forest","#1F3A2A","#F3EAD6","#FBF6E9","#2B2A1E","#625C44","#CDBF9F","#6B4526","#3F6B3C"],
+  autumn:["Autumn","#4A2618","#F6E9D8","#FFF9EF","#2F1D13","#6A5140","#D9C0A2","#8A3F1D","#6B5B1F"],
+  night:["Night sky","#1B2436","#EAEEF5","#FAFBFE","#1E2433","#566077","#C0C9DA","#3E5382","#2F6C7A"],
+  plum:["Plum","#3A2138","#F4ECF1","#FDF9FC","#2E1C2D","#66546A","#D6C4D2","#6E3B69","#813D53"],
+  rose:["Rose","#E9CDD2","#FFF8F8","#FFFFFF","#3A2228","#70555C","#E0C3C9","#813D53","#9C4A62"],
+  white:["Clean white","#FFFFFF","#F4F5F2","#FFFFFF","#24302A","#5B655E","#D0D6D0","#35593F","#35593F"]};
+const SET0=()=>({theme:"forest",bg:null,btn:null,box:true,ball:true,confetti:true});
+const isHex=h=>typeof h==="string"&&/^#[0-9a-f]{6}$/i.test(h);
+const isDate=k=>/^\d{4}-\d\d-\d\d$/.test(k);
+const isTemps=t=>Array.isArray(t)&&t.length===3&&t.every(Number.isFinite);
+const sortYarns=ys=>[...ys].sort((a,b)=>a.from-b.from);
+function yarnProblem(ys){                                  // expects them sorted
+  if(ys.length<2)return "Keep at least two colors.";
+  if(ys.some(y=>!y.name.trim()))return "Give every color a name.";
+  const bad=ys.find(y=>!Number.isInteger(y.from)||y.from<-150||y.from>200);if(bad)return `Enter a whole number for where ${bad.name} starts.`;
+  for(let i=1;i<ys.length;i++)if(ys[i].from===ys[i-1].from)return `${ys[i-1].name} and ${ys[i].name} both start at ${ys[i].from}°. Change one of them.`;
+  return "";
+}
+const validTz=z=>{try{new Intl.DateTimeFormat("en-US",{timeZone:z});return typeof z==="string"}catch(e){return false}};
+const cleanCity=c=>c&&typeof c.name==="string"&&Number.isFinite(c.lat)&&Number.isFinite(c.lon)&&validTz(c.tz)?{name:c.name.slice(0,80),area:String(c.area||"").slice(0,120),lat:c.lat,lon:c.lon,tz:c.tz}:null;
+function clean(raw){
+  if(!raw||typeof raw!=="object"||raw.v!==1)return null;
+  const s=fresh(); if(/^#[0-9a-f]{6}$/i.test(raw.base))s.base=raw.base;
+  for(const [k,v] of Object.entries(raw.choice||{}))if(isDate(k)&&KINDS.some(x=>x[0]===v))s.choice[k]=v;
+  for(const [k,v] of Object.entries(raw.temps||{}))if(isDate(k)&&isTemps(v))s.temps[k]=v;
+  for(const [k,v] of Object.entries(raw.done||{}))if(isDate(k)&&v===true&&s.temps[k])s.done[k]=true;
+  for(const [k,v] of Object.entries(raw.wx||{}))if(isDate(k)&&Number.isInteger(v))s.wx[k]=v;
+  for(const [k,v] of Object.entries(raw.notes||{}))if(isDate(k)&&typeof v==="string"&&v)s.notes[k]=v.slice(0,2000);
+  for(const [k,v] of Object.entries(raw.special||{}))if(isDate(k)&&v&&MARKS[v.i])s.special[k]={i:v.i,t:String(v.t||"").slice(0,40)};
+  for(const k of Object.keys(raw.lock||{}))if(isDate(k)&&s.temps[k])s.lock[k]=true;
+  s.city=cleanCity(raw.city);if(isDate(raw.start||""))s.start=raw.start;if(DES[raw.design])s.design=raw.design;
+  if(typeof raw.baseName==="string"&&raw.baseName.trim())s.baseName=raw.baseName.slice(0,40);
+  const own=v=>v>0&&v<1000?Number(v):0;s.ownBase=own(raw.ownBase??(raw.own||[])[10]);
+  for(const q of ["yd","gm","size"])if(Number.isFinite(raw[q])&&raw[q]>0)s[q]=raw[q];
+  for(const q of ["gd","gbd"])for(const d in DES)if(raw[q]&&Number.isFinite(raw[q][d])&&raw[q][d]>0)s[q][d]=raw[q][d];
+  if(raw.gc>0)s.gd.granny=Number(raw.gc);if(raw.gb>0)s.gbd.granny=Number(raw.gb);
+  const vw=raw.view||{};s.view={tab:["today","cal","blanket","tools","settings"].includes(vw.tab)?vw.tab:"today",per:["mine","past"].includes(vw.per)?vw.per:null,compare:vw.compare===true};
+  const q0=raw.set||{};if(THEMES[q0.theme])s.set.theme=q0.theme;for(const q of ["bg","btn"])if(isHex(q0[q]))s.set[q]=q0[q];
+  for(const q of ["box","ball","confetti"])if(typeof q0[q]==="boolean")s.set[q]=q0[q];
+  if(isDate(raw.backup||""))s.backup=raw.backup;
+  if(typeof raw.motion==="boolean")s.motion=raw.motion;
+  if(Array.isArray(raw.yarns)&&raw.yarns.length<=60){
+    const ys=raw.yarns.map((y,i)=>{y=y||{};const name=String(y.name||"").slice(0,40);
+      return {name,hex:isHex(y.hex)?y.hex:"#999999",from:y.from===null&&i===0?((raw.yarns[1]||{}).from??33)-8:y.from,list:(YARNS.find(d=>d.name===name)||{}).list,own:own(y.own??(raw.own||[])[i])}});
+    const so=sortYarns(ys);if(!yarnProblem(so))s.yarns=so;
+  }
+  return s;
+}
+let S=fresh();
+function keepView(){                                          // remembers which tab and blanket view were open
+  const v={tab,per,compare};if(S.city&&JSON.stringify(v)!==JSON.stringify(S.view)){S.view=v;save()}
+}
+function read(){
+  try{const c=clean(JSON.parse(localStorage.getItem(KEY)));if(c){S=c;return}}catch(e){}
+  try{const o=clean(JSON.parse(localStorage.getItem(OLDKEY)));if(o)for(const q of ["yarns","base","yd","gm","gd","gbd","size","set","motion","notes","special","ownBase"])S[q]=o[q]}catch(e){}   // earlier version: keep colors, skeins and notes
+}
+let storeBad=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storeBad=false}catch(e){storeBad=true}}
+
+/* ---------- dates ---------- */
+const pad=n=>String(n).padStart(2,"0");
+const iso=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
+const TZ=()=>S.city?S.city.tz:Intl.DateTimeFormat().resolvedOptions().timeZone;
+function todayISO(){const p={};new Intl.DateTimeFormat("en-US",{timeZone:TZ(),year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return `${p.year}-${p.month}-${p.day}`}
+const shift=(k,n)=>{const d=new Date(k+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const daysIn=(y,m)=>new Date(y,m+1,0).getDate();
+function long(k){const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"})}
+const run=(a)=>Array.from({length:365},(_,i)=>shift(a,i));
+let runKey="",MINE=[],PAST=[];                                // your 365 days, and the 365 before them
+function days(p){const a=S.start||today;if(a!==runKey){runKey=a;MINE=run(a);PAST=run(shift(a,-365))}return p==="past"?PAST:MINE}
+const FIRST=()=>days("past")[0], LAST=()=>days("mine")[364], inMine=k=>k>=days("mine")[0]&&k<=LAST();
+read();
+let today=todayISO(), year=+today.slice(0,4), month=+today.slice(5,7)-1, per=null;
+let tab="today", V=today, scope="m", F={}, current=null, compare=false, error="", updated=null, loading=false, editing=null, editBase=BASE, editName="Almond", openDay=null;
+
+/* ---------- weather ---------- */
+const COORD=c=>`latitude=${c.lat}&longitude=${c.lon}&daily=temperature_2m_min,temperature_2m_mean,temperature_2m_max,weather_code,sunrise,sunset&temperature_unit=fahrenheit&timezone=${encodeURIComponent(c.tz)}`;
+async function get(url){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);
+  try{const r=await fetch(url,{signal:ctl.signal,cache:"no-store"});if(!r.ok)throw Error(r.status);const j=await r.json();if(!j.daily||!Array.isArray(j.daily.time))throw Error("format");return j}
+  finally{clearTimeout(t)}
+}
+let queued=false;
+async function refresh(){
+  if(!S.city)return;
+  if(loading){queued=true;return}
+  loading=true;render();
+  const city=S.city, asOf=todayISO(), settled=shift(asOf,-2), from=[...days("past"),...days("mine")].find(k=>k<asOf&&!S.lock[k])||asOf;
+  const take=({daily:d})=>d.time.forEach((k,i)=>{
+    const t=[d.temperature_2m_min[i],d.temperature_2m_mean[i],d.temperature_2m_max[i]];
+    if(!isTemps(t))return;
+    const r=t.map(Math.round), code=d.weather_code&&d.weather_code[i];
+    if(k>=asOf)F[k]={t:r,code,rise:d.sunrise&&d.sunrise[i],set:d.sunset&&d.sunset[i]};
+    else{if(!S.done[k]&&!S.lock[k])S.temps[k]=r;if(Number.isInteger(code)&&!S.lock[k])S.wx[k]=code;if(k<=settled)S.lock[k]=true}   // final and made days never change
+  });
+  let past=false, ahead=false;
+  const live=get(`https://api.open-meteo.com/v1/forecast?${COORD(city)}&current=temperature_2m,weather_code&forecast_days=11&past_days=92`).catch(()=>null);
+  for(const ahead of [10,7]){if(past)break;const end=shift(asOf,ahead);                // some days the longer forecast isn't ready
+    try{const h=await get(`https://historical-forecast-api.open-meteo.com/v1/forecast?${COORD(city)}&start_date=${from}&end_date=${end}`);if(S.city!==city)break;take(h);past=true}catch(x){}}
+  const j=await live;                                      // only adds the temperature right now, or fills in if the first request failed
+  if(S.city!==city){loading=queued=false;return refresh()}
+  if(j&&!past)take(j);
+  current=j&&j.current&&Number.isFinite(j.current.temperature_2m)?j.current:null;ahead=!!j;
+  error=past||ahead?"":"Couldn't reach the weather service. If you're viewing this inside the Claude app, download the file and open it in Chrome, Edge or Safari, because the preview blocks weather data. Otherwise, check your internet connection and press Refresh.";
+  if(past||ahead){updated=new Date();save()}
+  loading=false;render();
+  if(queued){queued=false;refresh()}
+}
+function checkDay(){
+  const t=todayISO();
+  if(t===today)return false;
+  const following=+today.slice(0,4)===year&&+today.slice(5,7)-1===month;
+  if(V===today)V=t;today=t;
+  if(following){year=+t.slice(0,4);month=+t.slice(5,7)-1}
+  refresh();return true;
+}
+setInterval(checkDay,5000);                                   // picks up midnight in your city
+setInterval(()=>{if(error)refresh()},5*60*1000);              // retry after a failure
+setInterval(()=>{if(!error)refresh()},60*60*1000);            // keep today's forecast current
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!checkDay()&&(!updated||Date.now()-updated>30*60*1000))refresh()});
+addEventListener("storage",e=>{if(e.key===KEY){read();render()}});
+
+/* ---------- lookups ---------- */
+const choiceOf=k=>S.choice[k]||"mean";
+const valOf=(k,t)=>t[KINDS.findIndex(x=>x[0]===choiceOf(k))];
+const tempsOf=k=>k<today?S.temps[k]:F[k]&&F[k].t;
+function bandOf(v,ys=S.yarns){let b=0;for(let i=1;i<ys.length;i++)if(v>=ys[i].from)b=i;return b}
+function textOn(hex){
+  const L=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4).reduce((a,c,i)=>a+c*[.2126,.7152,.0722][i],0);
+  const l=L(hex);return 1.05/(l+.05)>(l+.05)/(L("#1F1225")+.05)?"#FFFFFF":"#1F1225";
+}
+function el(tag,props={},...kids){
+  const n=document.createElement(tag);
+  for(const [k,v] of Object.entries(props)){
+    if(v===undefined||v===null||v===false)continue;
+    if(k==="on")n.addEventListener(tag==="input"?"change":"click",v);
+    else if(k==="style")for(const [a,b] of Object.entries(v))n.style.setProperty(a,b);
+    else if(k==="class")n.className=v;
+    else if(k==="checked"||k==="disabled"||k==="value")n[k]=v;
+    else n.setAttribute(k,v);
+  }
+  n.append(...kids.filter(x=>x!==null&&x!==undefined&&x!==false));return n;
+}
+
+/* ---------- drawing ---------- */
+const kindOf=c=>!Number.isInteger(c)?null:c===0?"clear":c<3?"part":c===3?"cloud":c<50?"fog":c<70||(c>=80&&c<83)?"rain":c<80||c===85||c===86?"snow":"storm";
+const WNAME={clear:"Clear",part:"Partly cloudy",cloud:"Cloudy",fog:"Fog",rain:"Rain",snow:"Snow",storm:"Thunderstorms"};
+const codeOf=k=>k<today?S.wx[k]:F[k]&&F[k].code;
+function icon(w,night){if(!w)return null;const x=document.createElement("span");x.style.display="inline-flex";x.innerHTML=`<svg class="ic" viewBox="0 0 24 24" role="img" aria-label="${WNAME[w]}"><title>${WNAME[w]}</title>${night&&w==="clear"?'<path d="M19 14.500A8 8 0 0 1 9.500 5a8 8 0 1 0 9.500 9.500z" fill="none" stroke="currentColor" stroke-width="2"/>':`<use href="#w-${w}"/>`}</svg>`;return x}
+function show(k){openDay=k;render();if(!$("dlg").open)$("dlg").showModal()}
+function picks(k,id){
+  const t=tempsOf(k), done=!!S.done[k], pick=el("div",{class:"pick",role:"group","aria-label":`Temperature to use, ${long(k)}`});
+  KINDS.forEach(([kind,short,full],i)=>pick.append(el("button",{type:"button","aria-pressed":String(choiceOf(k)===kind),"aria-label":full+(t?` ${t[i]} degrees`:""),disabled:done,title:done?"Set this day to Not made to change it":undefined,"data-k":id+kind,on:()=>{S.choice[k]=kind;save();render()}},short,el("b",{},t?t[i]+"°":"–"))));
+  return pick;
+}
+function setMade(k,on){
+  if(on)S.done[k]=true;else delete S.done[k];
+  save();render();
+  if(on){const c=document.querySelector(".cnt");if(c&&moving()){const p=el("span",{class:"plus","aria-hidden":"true"},"+1");c.append(p);setTimeout(()=>p.remove(),1400)}milestone(k)}
+}
+function dayCard(k,where){
+  const t=tempsOf(k), isToday=k===today, fc=k>=today&&!!t, final=k<today&&!!t, sp=S.special[k], g=where==="g";
+  const v=t&&valOf(k,t), y=t&&S.yarns[bandOf(v)], id=where+k;
+  const box=el("div",{class:"day"+(final?" set":"")+(fc?" fc":"")+(isToday?" now":"")+(g&&!inMine(k)?" out":""),style:y?{"--c":y.hex,"--t":textOn(y.hex)}:{},"data-date":k});
+  if(g)box.append(el("button",{class:"open","data-k":id+"open","aria-label":`Open ${long(k)}`,on:()=>show(k)}));
+  box.append(el("div",{class:"top"},el("span",{class:"num"},g?+k.slice(8)+(S.notes[k]?" ✎":""):placeOf(k)),isToday||fc||final?el("span",{class:"muted"},isToday?"Today":fc?"Forecast":S.lock[k]?"Final":"Almost final"):null,
+    g&&final&&inMine(k)?el("input",{type:"checkbox",checked:!!S.done[k],title:"Made","data-k":id+"done","aria-label":`Made, ${long(k)}`,on:e=>setMade(k,e.target.checked)}):null));
+  if(t)box.append(el("div",{class:"mid"},el("div",{class:"big"},v+"°"),icon(kindOf(codeOf(k)))),el("div",{class:"yarn"},y.name));
+  else if(k<today)box.append(el("div",{class:"yarn"},loading?"Loading…":"No temperature yet"));
+  if(sp)box.append(el("div",{class:"spec",title:sp.t},MARKS[sp.i]+(g?"":" "+sp.t)));
+  if(g)return box;
+  const st=el("div",{class:"pick two",role:"group","aria-label":"Progress"},...["Not made","Made"].map((n,i)=>el("button",{"aria-pressed":String(!!S.done[k]===!!i),"data-k":"st"+i,on:()=>{if(!!S.done[k]!==!!i)setMade(k,!!i)}},n)));
+  return el("div",{},box,picks(k,id),final&&inMine(k)?st:null);
+}
+function extras(k){
+  const sp=S.special[k], sel=el("select",{"data-k":"xs"},...[["","None"],["heart","♥ Heart"],["star","★ Star"]].map(([v,n])=>el("option",{value:v},n)));
+  sel.value=sp?sp.i:"";
+  const name=el("input",{type:"text",maxlength:"40",value:sp?sp.t:"",placeholder:"Mom's birthday","data-k":"xt"});
+  const note=el("textarea",{maxlength:"2000","data-k":"xn"});note.value=S.notes[k]||"";
+  const upd=()=>{if(sel.value)S.special[k]={i:sel.value,t:name.value.trim()};else delete S.special[k];save()};
+  sel.addEventListener("change",()=>{upd();render()});name.addEventListener("input",()=>{if(name.value&&!sel.value)sel.value="heart";upd()});
+  note.addEventListener("input",()=>{if(note.value.trim())S.notes[k]=note.value;else delete S.notes[k];save()});
+  return el("div",{class:"extra"},el("label",{},"Special day",sel),el("label",{},"What is it?",name),el("label",{},"Note",note));
+}
+const piece=hex=>S.design==="granny"?`<svg class="gr" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" fill="${S.base}"/><path d="M1 1H19V19H1Z" fill="none" stroke="#fff" stroke-opacity=".5" stroke-dasharray="1.700 .7"/><path d="${STAR}" fill="${hex}" stroke="${hex}" stroke-width="1.300" stroke-linejoin="round"/><path d="${SPOKES}" stroke="#000" stroke-opacity=".25" stroke-width=".5"/></svg>`:
+  `<svg class="gr" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" fill="${hex}"/>${Array.from({length:8},(_,r)=>`<path d="${Array.from({length:8},(_,c)=>`M${c*2.5+.35} ${r*2.5+.5}l.9 1.500.9-1.500`).join("")}" fill="none" stroke="#000" stroke-opacity=".17" stroke-width=".55" stroke-linecap="round"/>`).join("")}</svg>`;
+const hexOf=k=>S.yarns[bandOf(valOf(k,tempsOf(k)))].hex;
+function milestone(k){
+  const m=days("mine"), all=a=>a.every(d=>S.done[d]), i=m.indexOf(k), r=Math.floor(i/COLS), tile=S.design==="granny"||S.design==="patch";if(i<0)return;
+  const text=all(m)?"The whole blanket is done!":all(m.filter(d=>d.slice(0,7)===k.slice(0,7)))?`${MONTHS[+k.slice(5,7)-1]} is finished!`:tile&&i<SQUARES&&all(m.slice(r*COLS,r*COLS+COLS))?`Row ${r+1} is finished!`:"";
+  if(!text)return;
+  const p=el("div",{class:"party",role:"status"},el("b",{},text),...Array.from({length:moving()&&S.set.confetti?80:0},(_,n)=>el("i",{style:{left:Math.random()*100+"%",background:S.yarns[n%S.yarns.length].hex,"animation-delay":Math.random()+"s"}})));
+  ($("dlg").open?$("dlg"):document.body).append(p);setTimeout(()=>p.remove(),4500);
+}
+const ballSVG=c=>`<svg viewBox="0 0 46 46" width="46"><circle cx="23" cy="23" r="21" fill="${c}" stroke="#000" stroke-opacity=".3"/><path d="M6 14q18 2 33 22M4 24q16 0 25 19M14 5q18 6 28 22M10 38Q14 16 36 8M20 43Q20 22 42 16" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="2"/></svg>`;
+function goDay(k){
+  if(k===V||k<FIRST()||(k>today&&(!F[k]||k>shift(today,7))))return;
+  const back=k<V;V=k;render();
+  const t=tempsOf(k);if(t&&moving()&&S.set.ball)$("ballw").innerHTML=`<div id="ball" class="${back?"r":""}"><i style="background:${hexOf(k)}"></i>${ballSVG(hexOf(k))}</div>`;
+}
+const canGo=n=>{const t=year*12+month+n,m=k=>+k.slice(0,4)*12+ +k.slice(5,7)-1;return t>=m(FIRST())&&t<=Math.max(m(LAST()),m(today))};
+function go(y,m){
+  const d=y*12+m-year*12-month;year=y;month=m;render();
+  if(d){const g=$("grid");g.classList.remove("turn");g.style.setProperty("--dir",d>0?"24px":"-24px");void g.offsetWidth;g.classList.add("turn")}
+}
+function step(n){if(!canGo(n))return;const t=year*12+month+n;go(Math.floor(t/12),t%12)}
+function jump(n,span){
+  if(!span)return null;
+  if(!canGo(n))return el("span",{style:{"grid-column":`span ${span}`}});
+  const m=(month+n+12)%12, a=n<0?"‹ ":"", b=n>0?" ›":"";
+  return el("button",{class:"jump",style:{"grid-column":`span ${span}`},"data-k":"jump"+n,"aria-label":`Go to ${MONTHS[m]}`,on:()=>step(n)},el("span",{class:"long"},a+MONTHS[m]+b),el("span",{class:"short"},a+MONTHS[m].slice(0,3)+b));
+}
+function setAll(kind,days,label){
+  const locked=days.filter(k=>S.done[k]).length;
+  days.forEach(k=>{if(!S.done[k])S.choice[k]=kind});save();render();
+  if(locked)$("msg").textContent=`${label} set. ${locked} made ${locked===1?"day was":"days were"} left as is.`;
+}
+const placeOf=k=>{const p=inMine(k)?"mine":"past",i=days(p).indexOf(k);return i<0?"":DES[S.design].place(i)};
+const esc=t=>t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const pt=(r,a)=>[(10+r*Math.cos(a)).toFixed(2),(10+r*Math.sin(a)).toFixed(2)].join(" ");
+const STAR=Array.from({length:16},(_,i)=>(i?"L":"M")+pt(i%2?5.9:8.1,i*Math.PI/8+Math.PI/8)).join("")+"Z";
+const SPOKES=Array.from({length:16},(_,i)=>"M"+pt(2.1,i*Math.PI/8)+"L"+pt(5.6,i*Math.PI/8)).join("");
+const P2=a=>"M"+a.map(p=>p.map(x=>+x.toFixed(2)).join(" ")).join("L")+"Z";
+function geo(d,n,id){                                        // shapes for n days: {W,H,defs,under,over,cells}
+  const full=n===365, W=300, H=365, h=H/n, one=(i,c,st)=>`fill="${c||mix(S.base,[255,255,255],i%2?.5:.38)}" ${st==="today"?'stroke="#2B2A1E" stroke-width="1.200" stroke-dasharray="3 2"':c?`stroke="${c}" stroke-width=".25"`:""}`;
+  if(d==="granny"||d==="patch"){
+    const C=full?COLS:3, Rr=full?ROWS:3, U=20, B=5, off=full?25:0, w=C*U+2*off, hh=Rr*U+2*off, N=C*Rr, cells=[];
+    let holes="";for(let i=0;i<8;i++){const [x,y]=pt(3.9,i*Math.PI/4+Math.PI/8).split(" ");holes+=`<circle cx="${x}" cy="${y}" r=".42"/>`}
+    const defs=`<g id="join${id}"><path d="M0 0H20M0 0V20" stroke="#000" stroke-opacity=".28" stroke-width=".7" stroke-dasharray="2.6 1.4"/><path d="M1.6 1.6H18.4V18.4H1.6Z" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1" stroke-dasharray="1.7 .7"/></g><path id="star${id}" d="${STAR}" stroke-linejoin="round" stroke-width="1.3"/><g id="tex${id}"><path d="${SPOKES}" stroke="#000" stroke-opacity=".17" stroke-width=".55" fill="none"/><circle cx="10" cy="10" r="4" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width=".7"/><g fill="#000" fill-opacity=".28">${holes}<circle cx="10" cy="10" r=".9"/></g></g>`;
+    for(let i=0;i<N;i++)cells.push({tr:`translate(${off+i%C*U} ${off+Math.floor(i/C)*U})`,svg:d==="granny"?(c,st)=>`<use href="#join${id}"/>`+(c?`<use href="#star${id}" fill="${c}" stroke="${c}"/><use href="#tex${id}"/>`:st==="today"?`<use href="#star${id}" fill="none" stroke="#2B2A1E" stroke-dasharray="1.8 1.4"/>`:`<use href="#star${id}" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".14"/>`)+'<rect class="hit" x=".5" y=".5" width="19" height="19" fill="transparent"/>':
+      (c,st)=>`<rect x=".7" y=".7" width="18.6" height="18.6" rx="1" fill="${c||"#fff"}" ${c?"":'fill-opacity=".18"'}/><rect class="hit" x=".7" y=".7" width="18.6" height="18.6" rx="1" fill="url(#knit${id})" ${st==="today"?'stroke="#2B2A1E" stroke-width="1.200" stroke-dasharray="3 2"':'stroke="#000" stroke-opacity=".2" stroke-width=".5"'}/>`});
+    if(full)for(let i=0;i<5;i++){const o=(4-i)*B;cells.push({first:4-i,svg:c=>`<rect x="${o}" y="${o}" width="${w-2*o}" height="${hh-2*o}" fill="${c||"#F7F8F7"}"/><rect class="hit" x="${o+.4}" y="${o+.4}" width="${w-2*o-.8}" height="${hh-2*o-.8}" fill="url(#knit${id})" stroke="#000" stroke-opacity=".25" stroke-width=".6"${c?"":' stroke-dasharray="3 2"'}/>`})}
+    return {W:w,H:hh,defs,under:`<rect x="${off}" y="${off}" width="${C*U}" height="${Rr*U}" fill="${S.base}"/><rect x="${off}" y="${off}" width="${C*U}" height="${Rr*U}" fill="url(#knit${id})"/>`,cells};
+  }
+  if(d==="stripes"||d==="chevron"||d==="waves"){             // one shape, repeated down the blanket
+    const A=d==="stripes"?0:full?16:45, T=full?10:3, top=[];
+    if(!A)top.push([0,0],[W,0]);
+    else if(d==="chevron")for(let i=0;i<=2*T;i++)top.push([i*W/(2*T),i%2?0:A]);
+    else for(let i=0;i<=T*12;i++)top.push([i*W/(T*12),A/2+A/2*Math.cos(i*Math.PI/6)]);
+    return {W,H:H+A,defs:`<path id="band${id}" d="${P2([...top,...[...top].reverse().map(([x,y])=>[x,y+h])])}"/>`,under:"",knit:!A,cells:Array.from({length:n},(_,i)=>({svg:(c,st)=>`<use class="hit" href="#band${id}" y="${(i*h).toFixed(3)}" ${one(i,c,st)}/>`}))};
+  }
+  if(d==="corner"){
+    const q=(W+H)/n, p=v=>v<=W?[v,0]:[W,v-W], b=v=>v<=H?[0,v]:[v-H,H];
+    return {W,H,defs:"",under:"",knit:true,cells:Array.from({length:n},(_,i)=>{const a=i*q,z=i===n-1?W+H:a+q;
+      return {svg:(c,st)=>`<path class="hit" d="${P2([p(a),...(a<W&&W<z?[[W,0]]:[]),p(z),b(z),...(a<H&&H<z?[[0,H]]:[]),b(a)])}" ${one(i,c,st)}/>`}})};
+  }
+  if(d==="frames"||d==="circle"){
+    const D=365, r=i=>(i+1)*D/2/n;
+    return {W:D,H:D,defs:"",under:"",knit:d==="frames",cells:Array.from({length:n},(_,i)=>({first:n-i,svg:(c,st)=>d==="circle"?`<circle class="hit" cx="${D/2}" cy="${D/2}" r="${r(i).toFixed(3)}" ${one(i,c,st)}/>`:`<rect class="hit" x="${(D/2-r(i)).toFixed(3)}" y="${(D/2-r(i)).toFixed(3)}" width="${(2*r(i)).toFixed(3)}" height="${(2*r(i)).toFixed(3)}" ${one(i,c,st)}/>`}))};
+  }
+  const Q=20, w=Math.sqrt(3)*Q, hexa=q=>P2(Array.from({length:6},(_,i)=>[q*Math.sin(i*Math.PI/3),-q*Math.cos(i*Math.PI/3)])), cells=[], rows=full?27:3, wide=full?14:3;   // 14 and 13 across, 27 rows = 365
+  for(let y=0;y<rows;y++)for(let x=0;x<wide-y%2;x++)cells.push({tr:`translate(${(w*(x+.5+(y%2)/2)).toFixed(2)} ${(Q+y*Q*1.5).toFixed(2)})`,
+    svg:(c,st)=>`<use href="#hx${id}" fill="${S.base}" stroke="${S.base}" stroke-width=".4"/><use class="hit" href="#hi${id}" fill="${c||"#fff"}" ${c?"":'fill-opacity=".2"'} ${st==="today"?'stroke="#2B2A1E" stroke-width="1.200" stroke-dasharray="3 2"':'stroke="#000" stroke-opacity=".18" stroke-width=".6"'}/>${c?`<use href="#ht${id}"/>`:""}`});
+  return {W:w*wide,H:Q*(rows*1.5+.5),defs:`<path id="hx${id}" d="${hexa(Q)}"/><path id="hi${id}" d="${hexa(Q*.86)}"/><g id="ht${id}" fill="none" stroke="#000" stroke-opacity=".15" stroke-width="1"><path d="${hexa(Q*.6)}"/><path d="${hexa(Q*.32)}"/></g>`,under:"",cells};
+}
+function blanketSVG(p){
+  const d=S.design, id=p+d, ds=days(p), g=geo(d,365,id), k2=2000/Math.max(g.W,g.H);
+  const color=k=>{const t=k<today&&S.temps[k];return t?S.yarns[bandOf(valOf(k,t))].hex:null};
+  const label=k=>{const t=tempsOf(k),v=t&&valOf(k,t);return `${long(k)}. ${placeOf(k)}. `+(t?`${v}°, ${S.yarns[bandOf(v)].name}${k>=today?" (forecast)":""}`:"No temperature yet")};
+  const draw=(c,i)=>{const k=ds[i];return `<g class="sq" data-d="${k}"${c.tr?` transform="${c.tr}"`:""}><title>${esc(label(k))}</title>${c.svg(color(k),k===today?"today":"")}</g>`};
+  const first=g.cells.map((c,i)=>[c,i]).filter(x=>x[0].first!==undefined).sort((a,b)=>a[0].first-b[0].first), rest=g.cells.map((c,i)=>[c,i]).filter(x=>x[0].first===undefined);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(g.W*k2)}" height="${Math.round(g.H*k2)}" viewBox="0 0 ${g.W.toFixed(1)} ${g.H.toFixed(1)}" role="img" aria-label="${DES[d].name} blanket, ${p==="past"?"example from last year":"your blanket"}"><defs><pattern id="knit${id}" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 .6l1.5 1.5L3 .6" fill="none" stroke="#000" stroke-opacity=".09" stroke-width=".7"/></pattern>${g.defs}</defs>${first.map(x=>draw(...x)).join("")}${g.under}${rest.map(x=>draw(...x)).join("")}${g.knit?`<rect width="${g.W}" height="${g.H}" fill="url(#knit${id})" pointer-events="none"/>`:""}</svg>`;
+}
+const thumb=(d)=>{const n={granny:9,patch:9,hex:8,stripes:9,chevron:7,waves:7,corner:11,frames:6,circle:6}[d], g=geo(d,n,"t"+d);
+  const cs=g.cells.map((c,i)=>[c,i]).sort((a,b)=>(a[0].first??0)-(b[0].first??0));
+  return `<svg viewBox="0 0 ${g.W.toFixed(1)} ${g.H.toFixed(1)}" aria-hidden="true"><defs><pattern id="knitt${d}" width="3" height="3" patternUnits="userSpaceOnUse"/>${g.defs}</defs>${g.under}${cs.map(([c,i])=>`<g${c.tr?` transform="${c.tr}"`:""}>${c.svg(S.yarns[(i*3+1)%S.yarns.length].hex,"")}</g>`).join("")}</svg>`};
+const perOf=()=>per||(days("mine").some(k=>k<today&&S.temps[k])?"mine":"past");
+function drawBlanket(){
+  const p=perOf(), ds=days(p), n=ds.filter(k=>k<today&&S.temps[k]).length, D=DES[S.design];
+  $("main").classList.toggle("cmp",compare);
+  $("designs").replaceChildren(...Object.entries(DES).map(([k,x])=>{const b=el("button",{"aria-pressed":String(k===S.design),"data-k":"ds"+k,on:()=>{S.design=k;save();render()}});b.innerHTML=thumb(k);b.append(x.name);return b}));
+  $("blanket").innerHTML=compare?["past","mine"].map(q=>`<div><h3>${q==="past"?"Example from last year":"My blanket"}</h3>${blanketSVG(q)}</div>`).join(""):blanketSVG(p);
+  $("bh").textContent=compare?`${D.name}, side by side`:p==="past"?`${D.name}, example from last year`:`My blanket, ${D.name.toLowerCase()}`;
+  $("bnote").textContent=(compare?"":p==="past"?"This uses real weather from the year before you started, to show how the design could look. ":`${n} of 365 days have a color. `)+`${D.read} Select any day to open it.`;
+  const b=(t,on,pr,id)=>el("button",{class:"btn","data-k":id,"aria-pressed":pr===undefined?undefined:String(pr),on},t);
+  $("bacts").replaceChildren(b("My blanket",()=>{per="mine";compare=false;render()},!compare&&p==="mine","pm"),b("Last year's example",()=>{per="past";compare=false;render()},!compare&&p==="past","pp"),b("Side by side",()=>{compare=!compare;render()},compare,"pc"),b("Save picture",savePic,undefined,"pic"));
+}
+$("blanket").addEventListener("click",e=>{const g=e.target.closest("[data-d]");if(g)show(g.dataset.d)});
+function render(){
+  const focus=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.k:null;
+  const inDlg=$("dlg").open;
+
+  $("citybtn").textContent=S.city?S.city.name:"Choose a city";$("citybtn").title="Change city";$("srcity").textContent=S.city?cityText(S.city):"your city";
+  drawHero();drawProgress();drawRecords();drawCalc();
+  document.body.classList.toggle("pale",tab==="today"&&V>today);const [s1,s2]=SEASON[skyMonth()];document.body.style.setProperty("--s1",s1);document.body.style.setProperty("--s2",s2);
+  const mv=moving();document.body.classList.toggle("still",!mv);applyTheme();drawSettings();
+
+  $("msg").textContent=error||(storeBad?"This browser isn't saving your changes. Use Save backup before you close the page.":
+    S.start&&today<S.start?`Your blanket starts ${long(S.start)}. You can already choose cold, average or warm for any day.`:"");
+
+  drawBlanket();
+  $("tabs").replaceChildren(...[["today","Today"],["cal","Calendar"],["blanket","Blanket"],["tools","Yarn & tools"],["settings","Settings"]].map(([t,n])=>{$("v-"+t).hidden=t!==tab;return el("button",{class:"btn","aria-current":t===tab?"true":undefined,"data-k":"t"+t,on:()=>{tab=t;render()}},n)}));
+
+  $("mname").textContent=`${MONTHS[month]} ${year}`;
+  for(const [id,n] of [["prev",-1],["next",1]]){$(id).disabled=!canGo(n);$(id).setAttribute("aria-label",(n<0?"Previous":"Next")+" month")}
+  $("goto").disabled=(year===+today.slice(0,4)&&month===+today.slice(5,7)-1);
+
+  const mdays=Array.from({length:daysIn(year,month)},(_,i)=>iso(year,month,i+1));
+  const sd=scope==="m"?mdays:[...days("mine"),...days("past")], sel=el("select",{"aria-label":"Days to change","data-k":"scope"},el("option",{value:"m"},"Whole month"),el("option",{value:"y"},"Whole blanket"));
+  sel.value=scope;sel.addEventListener("change",()=>{scope=sel.value;render()});
+  $("setall").replaceChildren(el("span",{},"Set"),sel,...KINDS.map(([kind,,full])=>el("button",{class:"btn","aria-pressed":String(sd.every(k=>choiceOf(k)===kind)),"data-k":"a"+kind,on:()=>setAll(kind,sd,full)},full)));
+
+  const lead=new Date(year,month,1).getDay(), trail=(7-(lead+mdays.length)%7)%7;
+  $("grid").replaceChildren(...[...DOW.map(d=>el("div",{class:"dow"},d)),jump(-1,lead),...mdays.map(k=>dayCard(k,"g")),jump(1,trail)].filter(Boolean));
+
+  renderKey();keepView();
+  if(openDay){$("dt").textContent=long(openDay);$("dbody").replaceChildren(dayCard(openDay,"d"),extras(openDay))}
+  if(focus){const f=(inDlg?$("dlg"):document).querySelector(`[data-k="${focus}"]`);if(f&&!f.disabled)f.focus({preventScroll:true})}
+}
+function rangeText(ys,i){
+  const lo=i?ys[i].from:null, hi=i<ys.length-1?ys[i+1].from-1:null, [a,b]=ys[i].list||[NaN,NaN];
+  if((lo===null?a===null:a!==null&&lo<=a)&&(hi===null?b===null:b!==null&&hi>=b)&&(a===null||a-lo<=2)&&(b===null||hi-b<=2)){
+    const extra=[];if(a!==null)for(let n=lo;n<a;n++)extra.push(n);if(b!==null)for(let n=b+1;n<=hi;n++)extra.push(n);
+    const main=a===null?`${b}° or lower`:b===null?`${a}° or higher`:`${a}° to ${b}°`;
+    return main+(extra.length?` (plus ${extra.map(n=>n+"°").join(" and ")})`:"");
+  }
+  return lo===null?`${hi}° or lower`:hi===null?`${lo}° or higher`:lo===hi?`${lo}°`:`${lo}° to ${hi}°`;
+}
+function renderKey(){
+  if(editing&&$("key").dataset.editing==="1")return;      // don't redraw while typing
+  $("key").dataset.editing=editing?"1":"";
+  const ys=editing||S.yarns, p=perOf(), cnt=ys.map(()=>[0,0]);
+  if(!editing)days(p).forEach(k=>{const t=k<today&&S.temps[k];if(t){const b=bandOf(valOf(k,t));cnt[b][0]++;if(S.done[k])cnt[b][1]++}});
+  const sum=j=>cnt.reduce((a,c)=>a+c[j],0), again=()=>{$("key").dataset.editing="";$("keyerr").textContent="";renderKey()};
+  const txt=(v,l,f)=>el("input",{type:"text",maxlength:"40",value:v,"aria-label":l,on:e=>f(e.target.value.trim())});
+  const head=(editing?["Color","Name","Starts at °F",""]:["Color","Yarn","Temperature"]).map(h=>el("th",{scope:"col"},h));
+  if(!editing)head.push(el("th",{class:"n",scope:"col"},p==="past"?"Days last year":"Days"),el("th",{class:"n",scope:"col"},"Made"));
+  $("key").replaceChildren(el("thead",{},el("tr",{},...head)),el("tbody",{},
+    editing?el("tr",{},el("td",{},el("input",{type:"color",value:editBase,"aria-label":"Base color",on:e=>editBase=e.target.value})),el("td",{},txt(editName,"Name of base yarn",v=>editName=v)),el("td",{colspan:"2"},"Joining yarn")):
+      el("tr",{},el("td",{},el("div",{class:"sw",style:{"background-color":S.base}})),el("td",{},S.baseName),el("td",{colspan:"3"},DES[S.design].b?"Joins the pieces":"Not used in this design")),
+    ...ys.map((y,i)=>editing?
+    el("tr",{},el("td",{},el("input",{type:"color",value:y.hex,"aria-label":`Color for ${y.name}`,on:e=>y.hex=e.target.value})),
+      el("td",{},txt(y.name,`Name of color ${i+1}`,v=>y.name=v)),
+      el("td",{},el("input",{type:"number",step:"1",value:y.from,"aria-label":`Lowest temperature for ${y.name}`,on:e=>y.from=e.target.value===""?null:Number(e.target.value)})),
+      el("td",{},el("button",{class:"rm","aria-label":`Remove ${y.name}`,on:()=>{if(ys.length<3){$("keyerr").textContent="Keep at least two colors.";return}editing.splice(i,1);again()}},"Remove"))):
+    el("tr",{},el("td",{},el("div",{class:"sw",style:{"background-color":y.hex}})),el("td",{},y.name),el("td",{},rangeText(ys,i)),el("td",{class:"n"},String(cnt[i][0])),el("td",{class:"n"},String(cnt[i][1])))),
+    ...(editing?[]:[el("tr",{},el("td"),el("td",{},el("b",{},"Total")),el("td"),el("td",{class:"n"},el("b",{},String(sum(0)))),el("td",{class:"n"},el("b",{},String(sum(1)))))])));
+  $("keynote").textContent=editing?"Each color covers its starting temperature up to the next color's. The coldest one also covers everything below it. If you remove a color, the next colder one takes its temperatures.":"Counts use the temperature you chose for each finished day.";
+  const btn=(t,on,id)=>el("button",{class:"btn","data-k":id,on},t), copy=a=>a.map(y=>({...y}));
+  const stop=()=>{editing=null;$("key").dataset.editing="";$("keyerr").textContent="";render()};
+  $("keybtns").replaceChildren(...(editing?[
+    btn("Add color",()=>{const top=Math.max(...editing.map(y=>y.from??-99)), used=editing.map(y=>y.hex);editing.push({name:"New color",hex:["#4F8A8B","#D9A441","#7A5C99","#C4614A","#5B7DB1","#88A84F"].find(h=>!used.includes(h))||"#777777",from:top+10,own:0});again();const f=[...$("key").querySelectorAll("input[type=text]")].pop();f.focus();f.select()}),
+    btn("Original list",()=>{editing=copy(YARNS).map(y=>({...y,own:(S.yarns.find(o=>o.name===y.name)||{}).own||0}));editBase=BASE;editName="Almond";again()}),
+    btn("Cancel",stop),
+    btn("Save colors",()=>{const so=sortYarns(editing), q=yarnProblem(so)||(editName?"":"Give the joining yarn a name.");if(q){$("keyerr").textContent=q;return}S.yarns=so;S.base=editBase;S.baseName=editName;save();stop()})]:
+    [btn("Edit colors",startEdit,"edit")]));
+}
+function startEdit(){editing=S.yarns.map(y=>({...y}));editBase=S.base;editName=S.baseName;$("key").dataset.editing="";renderKey()}
+
+/* ---------- today, progress, records, calculator ---------- */
+const nyTime=()=>{const p={};new Intl.DateTimeFormat("en-US",{timeZone:TZ(),hourCycle:"h23",hour:"2-digit",minute:"2-digit"}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return `${today}T${p.hour}:${p.minute}`};
+function isNight(){const f=F[today],n=nyTime();return f&&f.rise&&f.set?n<f.rise||n>=f.set:n.slice(11)<"07:00"||n.slice(11)>="18:30"}
+const liveKind=()=>kindOf(current?current.weather_code:codeOf(today));
+const HEAT=[[32,"#234E7C","#47799F"],[50,"#3B5B6E","#54788A"],[68,"#2F6B52","#4E7C48"],[82,"#1F6E8C","#A85F27"],[999,"#7E1F3C","#B94E2A"]];
+const kindFor=k=>k===today?liveKind():kindOf(codeOf(k));
+const flip=m=>S.city&&S.city.lat<0?(m+6)%12:m;               // seasons south of the equator
+const skyMonth=()=>flip(tab==="today"?+V.slice(5,7)-1:month);
+const nightV=()=>V===today&&isNight();
+const mix=(h,to,q)=>"#"+[1,3,5].map((i,n)=>Math.round(parseInt(h.slice(i,i+2),16)*(1-q)+to[n]*q).toString(16).padStart(2,"0")).join("");
+function pal(){const t=THEMES[S.set.theme];return {paper:S.set.bg||t[1],panel:t[2],card:t[3],ink:t[4],soft:t[5],line:t[6],accent:S.set.btn||t[7],go:S.set.btn||t[8]}}
+function applyTheme(){
+  const c=pal(),r=document.documentElement.style;for(const k in c)r.setProperty("--"+k,c[k]);
+  r.setProperty("--title",textOn(c.paper)==="#FFFFFF"?c.card:c.ink);r.setProperty("--on",textOn(c.accent));r.setProperty("--ongo",textOn(c.go));
+}
+function drawSettings(){
+  const st=S.set, put=(k,v)=>{st[k]=v;save();render()}, c=pal();
+  $("themes").replaceChildren(...Object.entries(THEMES).map(([k,t])=>el("button",{class:"theme","aria-pressed":String(st.theme===k&&!st.bg&&!st.btn),"data-k":"th"+k,on:()=>{st.theme=k;st.bg=st.btn=null;save();render()}},el("i",{},...[1,2,7,8].map(n=>el("u",{style:{background:t[n]}}))),el("span",{},t[0]))));
+  const pick=(k,n,v)=>el("label",{class:"opt"},n,el("input",{type:"color",value:v,"data-k":"set"+k,on:e=>put(k,e.target.value)}));
+  $("custom").replaceChildren(el("p",{class:"muted"},"Or choose your own:"),pick("bg","Background",c.paper),pick("btn","Buttons",c.accent));
+  $("place").replaceChildren(el("div",{class:"opt"},el("span",{},S.city?S.city.name:"No city yet",el("small",{},S.city?S.city.area:"")),el("button",{class:"btn","data-k":"chcity",on:()=>openCity()},"Change city")),
+    el("label",{class:"opt"},el("span",{},"Start date",el("small",{},"Day 1 of your 365-day blanket")),el("input",{type:"date",value:S.start||"",min:"2023-06-01",max:shift(today,30),"data-k":"start",on:e=>{const v=e.target.value;if(!isDate(v)||v<"2023-06-01"||v>shift(today,30)){render();return}S.start=v;per=null;if(V<FIRST())V=today;year=+today.slice(0,4);month=+today.slice(5,7)-1;save();render();refresh()}})));
+  const opt=(k,n,d,v,f)=>el("label",{class:"opt"},el("span",{},n,el("small",{},d)),el("input",{type:"checkbox",checked:v,"data-k":"set"+k,on:e=>f?f(e.target.checked):put(k,e.target.checked)}));
+  $("opts").replaceChildren(
+    opt("motion","Motion","Moving weather, animations and fades",moving(),v=>{S.motion=v;save();render()}),
+    opt("box","Weather box follows the temperature","Turn off to match the page colors",st.box),
+    opt("ball","Rolling yarn ball","When you change days",st.ball),opt("confetti","Confetti","When you finish a row, month or blanket",st.confetti));
+}
+function drawHero(){
+  const t=tempsOf(V), T=$("today"), night=nightV(), w=kindFor(V), fc=V>today, isT=V===today, v=t&&valOf(V,t);
+  const now=isT&&current?Math.round(current.temperature_2m):t?v:null;
+  let [,a,b]=HEAT.find(h=>(now??50)<=h[0]);
+  if(!S.set.box){b=pal().accent;while(textOn(b)!=="#FFFFFF")b=mix(b,[0,0,0],.15);a=mix(b,[0,0,0],.45)}
+  if(night){a=mix(a,[14,14,44],.72);b=mix(b,[14,14,44],.45)}
+  if(fc){a=mix(a,[255,255,255],.68);b=mix(b,[255,255,255],.72)}
+  const H=$("hero");H.style.setProperty("--h1",a);H.style.setProperty("--h2",b);H.classList.toggle("fc",fc);
+  const nav=el("div",{class:"dnav"},el("button",{class:"btn arrow","data-k":"dp","aria-label":"Day before",disabled:V<=FIRST(),on:()=>goDay(shift(V,-1))},"‹"),el("h2",{},long(V)),el("button",{class:"btn arrow","data-k":"dn","aria-label":"Day after",disabled:V>=today&&(!F[shift(V,1)]||V>=shift(today,7)),on:()=>goDay(shift(V,1))},"›"),isT?null:el("button",{class:"btn","data-k":"dt",on:()=>goDay(today)},"Back to today"),el("span",{class:"tag"+(!fc&&!isT&&S.lock[V]?" fin":"")},fc?"Forecast":isT?"Today, not final yet":S.lock[V]?"Final temperature":"Almost final"));
+  const info=el("div",{});let yarn=el("div",{});
+  if(t){const y=S.yarns[bandOf(v)];info.append(el("div",{class:"now1"},now+"°"),el("div",{class:"chipw"},icon(w,night),`${w?WNAME[w]+(isT&&current?" now":""):""} in ${S.city.name}`),el("div",{},`Cold ${t[0]}°, average ${t[1]}°, warm ${t[2]}°`));
+    yarn=el("div",{class:"dayyarn"});yarn.innerHTML=piece(y.hex);
+    info.append(el("div",{class:"yname"},el("b",{},y.name),el("span",{},`${isT?"Today's yarn so far":fc?"Likely yarn":S.lock[V]?"Final yarn":"Yarn so far, final tomorrow"}, ${KINDS.find(x=>x[0]===choiceOf(V))[2].toLowerCase()} ${v}°`)),picks(V,"h"),S.done[V]?el("div",{},"Already made. Set it to Not made in the calendar to switch."):"")}
+  else info.append(el("p",{},!S.city?"Choose a city to see its weather.":loading?"Getting the weather…":"No weather for this day yet."));
+  info.append(el("div",{},updated?`Updated ${updated.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}. `:"",el("button",{class:"link","data-k":"refresh",disabled:loading,on:refresh},"Refresh")));
+  const ww=el("div",{class:"weekw"});
+  ww.append(el("div",{class:"week"},...[-3,-2,-1,0,1,2,3].map(n=>{
+    const k=shift(V,n), t=k<FIRST()?null:tempsOf(k), v=t&&valOf(k,t), y=t&&S.yarns[bandOf(v)], name=k===today?"Today":`${DOW[new Date(k+"T12:00:00Z").getUTCDay()]} ${+k.slice(8)}`;
+    return el("button",{class:k>today?"ahead":"","data-k":"w"+n,"aria-current":n?undefined:"date",disabled:!t||k>shift(today,7),"aria-label":long(k)+(t?`, ${k>today?"forecast ":""}${v} degrees, ${y.name}`:", no temperature"),on:()=>goDay(k)},
+      el("span",{},name),t?icon(kindFor(k)):null,el("b",{},t?v+"°":"–"),t?el("i",{style:{"background-color":y.hex,color:textOn(y.hex)}},y.name):null,t?el("span",{},`${t[0]}° / ${t[2]}°`):null)})));
+  T.replaceChildren(nav,el("div",{class:"herorow"},yarn,info),ww);
+}
+function tally(days){const c=S.yarns.map(()=>0);days.forEach(k=>c[bandOf(valOf(k,S.temps[k]))]++);return c}
+const listYarns=c=>c.map((n,i)=>[n,i]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).map(([n,i])=>`${n} ${S.yarns[i].name}`).join(", ");
+function drawProgress(){
+  const ds=days("mine"), done=ds.filter(k=>S.done[k]).length, todo=ds.filter(k=>k<today&&S.temps[k]&&!S.done[k]);
+  $("progress").replaceChildren(el("div",{class:"cnt"},`${done} of 365 made`),
+    el("div",{class:"bar",role:"progressbar","aria-label":"Made","aria-valuenow":done,"aria-valuemin":"0","aria-valuemax":"365"},el("i",{style:{width:done/3.65+"%"}})),
+    el("div",{},el("b",{},`${365-done} to go`)),
+    el("div",{class:"muted rdy"},todo.length?`Ready to make: ${listYarns(tally(todo))}. Tick a day when it's made.`:ds.some(k=>k<today&&S.temps[k])?"You're all caught up.":`Day 1 is ${long(S.start||today)}. You can tick it off once that day is over.`));
+}
+function drawRecords(){
+  const mine=days("mine").filter(k=>k<today&&S.temps[k]), ds=mine.length?mine:days("past").filter(k=>k<today&&S.temps[k]);
+  $("rh").textContent=mine.length?"Weather records so far":"Weather records, last year";
+  if(!ds.length){$("recs").replaceChildren(el("p",{class:"muted"},"Records appear once the weather loads."));return}
+  const best=f=>ds.reduce((a,b)=>f(b)>f(a)?b:a), T=k=>S.temps[k];
+  const hot=best(k=>T(k)[2]), cold=best(k=>-T(k)[0]), swing=best(k=>T(k)[2]-T(k)[0]), c=tally(ds), top=c.indexOf(Math.max(...c));
+  const n=w=>ds.filter(k=>w.includes(kindOf(S.wx[k]))).length;
+  const day=(k,id)=>el("button",{class:"link","data-k":"r"+id,on:()=>show(k)},long(k));
+  $("recs").replaceChildren(el("table",{},el("tbody",{},...[["Hottest",T(hot)[2]+"°",day(hot,1)],["Coldest",T(cold)[0]+"°",day(cold,2)],["Biggest change in a day",T(swing)[2]-T(swing)[0]+"°",day(swing,3)],["Most-used yarn",S.yarns[top].name,`${c[top]} days`],["Snowy days",String(n(["snow"])),""],["Rainy days",String(n(["rain","storm"])),""]].map(([a,b,c])=>el("tr",{},el("td",{},a),el("td",{},el("b",{},b)),el("td",{},c))))));
+}
+const tileOf=d=>d==="granny"||d==="patch";
+const gv=q=>q==="g"?S.gd[S.design]??DES[S.design].g:q==="b"?S.gbd[S.design]??DES[S.design].b??0:q==="size"?S.size??3.5:S[q];
+function calcInputs(){
+  const D=DES[S.design], F=[["yd","Yards per skein"],["gm","Grams per skein"],["g",`Grams per ${D.unit}`],...(D.b?[["b",`Grams of ${S.baseName} per piece, with joining`]]:[]),...(tileOf(S.design)?[["size","Finished square, inches"]]:[])], key=S.design+S.baseName;
+  if($("calcin").dataset.d!==key){$("calcin").dataset.d=key;$("calcin").replaceChildren(...F.map(([q,n])=>{
+    const i=el("input",{type:"number",min:"0.1",step:"any",id:"c-"+q});i.oninput=()=>{const v=Number(i.value);if(v>0){if(q==="g")S.gd[S.design]=v;else if(q==="b")S.gbd[S.design]=v;else S[q]=v;save();drawCalc()}};return el("label",{},n+" ",i)}))}
+  for(const [q] of F)if(document.activeElement!==$("c-"+q))$("c-"+q).value=gv(q);
+}
+function drawCalc(){
+  calcInputs();
+  const d=S.design, D=DES[d], tile=tileOf(d), N=S.yarns.length, m=days("mine"), past=days("past");
+  const guess=[!(d in S.gd)&&`grams per ${D.unit}`,D.b&&!(d in S.gbd)&&"joining yarn",tile&&S.size===null&&"square size"].filter(Boolean);
+  const line=2*(COLS+ROWS)*gv("size")*8/36, lg=line*S.gm/S.yd;      // about 8 inches of yarn per inch of single crochet
+  $("cnote").textContent=`${D.name}. `+(guess.length?`Still a guess: ${guess.join(", ")}. Weigh a few finished pieces and enter your numbers before you buy. `:"")+(tile?`Blanket: about ${Math.round(COLS*gv("size")+4)} by ${Math.round(ROWS*gv("size")+4)} inches. Each border line: about ${Math.round(line)} yards in single crochet.`:D.wt?"Longer rows and rounds count for more yarn.":"");
+  const avg=D.wt?m.reduce((a,_,j)=>a+D.wt(j),0)/365:1, need=Array(N+1).fill(0), used=Array(N+1).fill(0);let n=0;
+  m.forEach((k,j)=>{const g=tile&&j>=SQUARES?lg:gv("g")*(D.wt?D.wt(j)/avg:1), t=(k<today&&S.temps[k])||S.temps[past[j]]||tempsOf(past[j]);
+    if(t){const b=bandOf(valOf(k,t));need[b]+=g;n++;if(S.done[k]){used[b]+=g;if(!tile||j<SQUARES)used[N]+=gv("b")}}});
+  need[N]=(tile?SQUARES:365)*gv("b");
+  if(!n){$("calc").replaceChildren(el("p",{},"Waiting for the weather to load."));return}
+  const f=document.activeElement&&document.activeElement.dataset.own;
+  $("calc").replaceChildren(...[...S.yarns,...(D.b?[{name:S.baseName,hex:S.base}]:[])].map((y,i)=>{
+    const sk=Math.ceil(need[i]/S.gm-1e-9), own=i===N?S.ownBase:y.own||0, left=Math.max(0,own*S.gm-used[i]), per=i===N?gv("b"):gv("g"), sq=Math.floor(left/per), full=own?left/(own*S.gm):0, buy=Math.max(0,Math.ceil((need[i]-own*S.gm)/S.gm-1e-9));
+    const box=el("div",{class:"item"}), w=8+Math.round(104*full);
+    box.innerHTML=`<svg viewBox="0 0 120 46" aria-hidden="true"><rect x="4" y="6" width="112" height="34" rx="16" fill="none" stroke="#625C44" stroke-dasharray="3 3"/>${own&&left?`<rect x="4" y="6" width="${w}" height="34" rx="${Math.min(16,w/2)}" fill="${y.hex}" stroke="#000" stroke-opacity=".25"/><path d="${Array.from({length:Math.floor(w/9)},(_,q)=>`M${9+q*9} 9q5 14 0 28`).join("")}" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="2"/><rect x="46" y="5" width="28" height="36" fill="#fff" stroke="#ccc"/>`:""}<circle cx="60" cy="23" r="8" fill="${y.hex}" stroke="#0003"/></svg>`;
+    const inp=el("input",{type:"number",min:"0",step:"0.5",value:own,"data-own":String(i+1),"aria-label":`Skeins of ${y.name} you own`,on:e=>{const v=Number(e.target.value);const o=v>=0&&v<1000?v:0;if(i===N)S.ownBase=o;else y.own=o;save();drawCalc()}});
+    box.append(el("b",{},y.name),el("div",{},`Needs ${sk} skein${sk===1?"":"s"}`),el("label",{},"Own ",inp),el("div",{class:own&&sq<10?"low":""},!own?(sk?`Buy ${sk}`:"None expected"):`${sq<10?"Running low: ":""}about ${sq} days left${buy?`, buy ${buy}`:""}`));return box}));
+  if(f){const x=document.querySelector(`[data-own="${f}"]`);if(x)x.focus()}
+}
+
+/* ---------- moving weather ---------- */
+const PINK=["#F7B9C9","#FFE3EA","#EFA0B6"],LEAF=["#B5482A","#D98A2B","#8C3B2A","#E0B040"];
+const SEASON=[["#A9C4DE","#EEF3F8","snow"],["#C2BEE0","#F4EEF5","snow"],["#A8CDC0","#EFF4E4","petal",["#8FB878","#CFE3A8"]],["#EFBDCB","#F5F2E2","petal",PINK],["#B5D3A0","#F6F3E4","petal",["#FFFFFF","#D9C8F0","#FBE38E"]],["#8CC7A6","#F5F2D0","glow"],["#F2BC72","#FBEBD0","glow"],["#E9A06C","#F8E6C8","glow"],["#D9B765","#F3EBD0","petal",["#D9A030","#A8A040"]],["#D58548","#F4DDBE","petal",LEAF],["#AF9C96","#EAE0D8","petal",["#7A5238","#A06A3C"]],["#8AA6C6","#E8EFF5","snow"]];
+const calm=matchMedia("(prefers-reduced-motion: reduce)");
+const moving=()=>S.motion===null?!calm.matches:S.motion;
+const COUNT={snow:70,rain:90,petal:26,glow:28,cloud:6,star:70};
+const moonPhase=k=>(((Date.parse(k+"T23:00:00Z")-Date.parse("2000-01-06T18:14:00Z"))/864e5/29.530588853)%1+1)%1;
+function scene(cv,want){
+  const g=cv.getContext("2d"), hero=cv!==$("skycv");let P=[],sig="",pile=0,rip=[];
+  return ()=>{
+    const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+    const kinds=want(),s2=JSON.stringify(kinds),mv=moving();
+    if(s2!==sig){                                            // old weather fades out while the new fades in
+      const old=new Set(sig?JSON.parse(sig).map(x=>JSON.stringify(x)):[]),nu=new Set(kinds.map(x=>JSON.stringify(x)));sig=s2;
+      P.forEach(p=>{p.dead=!nu.has(p.id)});
+      for(const q of kinds){const id=JSON.stringify(q),[k,cols]=q;if(old.has(id)&&P.some(p=>p.id===id))continue;
+        const n=k==="sun"||k==="moon"?1:(COUNT[k]||0)*Math.min(1,Math.max(.4,w/1200));
+        for(let i=0;i<n;i++)P.push({k,id,o:0,x:Math.random()*w,y:Math.random()*h*(k==="cloud"?.5:1),s:.5+Math.random(),a:Math.random()*6.3,c:cols&&cols[i%cols.length]})}
+    }
+    g.clearRect(0,0,w,h);const D=mv?1:0;
+    for(const p of P){
+      p.o=mv?Math.max(0,Math.min(1,p.o+(p.dead?-.014:.014))):p.dead?0:1;g.globalAlpha=p.o;p.a+=.03*D;
+      if(p.k==="sun"||p.k==="moon"){
+        let f=.5;const d=F[today];if(V===today&&d&&d.rise){const m=q=>+q.slice(11,13)*60+ +q.slice(14,16),n=m(nyTime()),r=m(d.rise),e=m(d.set);f=p.k==="sun"?(n-r)/(e-r):((n-e+1440)%1440)/(1440-e+r);f=Math.max(0,Math.min(1,f))}
+        const x=w*(.4+.52*f),y=h*.36-Math.sin(f*Math.PI)*h*.2+20,R=p.k==="sun"?34:26,gr=g.createRadialGradient(x,y,10,x,y,140);
+        gr.addColorStop(0,p.k==="sun"?"rgba(255,225,130,.7)":"rgba(230,235,255,.35)");gr.addColorStop(1,"rgba(255,225,130,0)");g.fillStyle=gr;g.fillRect(x-140,y-140,280,280);
+        if(p.k==="sun"){g.fillStyle="#FFD968";g.beginPath();g.arc(x,y,R,0,7);g.fill()}
+        else{const ph=moonPhase(today),c=Math.cos(ph*2*Math.PI),wax=ph<.5;g.fillStyle="rgba(160,170,205,.35)";g.beginPath();g.arc(x,y,R,0,7);g.fill();g.fillStyle="#EEF0FA";g.beginPath();g.arc(x,y,R,-Math.PI/2,Math.PI/2,!wax);g.ellipse(x,y,Math.abs(c)*R,R,0,Math.PI/2,-Math.PI/2,wax?c>0:c<=0);g.fill()}
+        continue}
+      if(p.k==="snow"){p.y+=p.s*1.3*D;p.x+=Math.sin(p.a)*.5*D;g.fillStyle="rgba(255,255,255,.85)";g.beginPath();g.arc(p.x,p.y,p.s*2.6,0,7);g.fill()}
+      else if(p.k==="rain"){p.y+=(9+p.s*6)*D;p.x-=1.5*D;g.strokeStyle=hero&&V<=today?"rgba(215,232,255,.45)":"rgba(70,100,140,.4)";g.lineWidth=1.4;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x+2,p.y-13*p.s);g.stroke();if(p.y>h&&rip.length<30)rip.push({x:p.x,y:h-4-Math.random()*16,r:1})}
+      else if(p.k==="petal"){p.y+=p.s*1.1*D;p.x+=(Math.sin(p.a*.7)+.4)*D;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.beginPath();g.ellipse(0,0,8*p.s,4*p.s,0,0,7);g.fill();g.restore()}
+      else if(p.k==="glow"){p.y-=p.s*.35*D;p.x+=Math.sin(p.a*.5)*.5*D;g.fillStyle=`rgba(255,246,170,${.45+.4*Math.sin(p.a)})`;g.beginPath();g.arc(p.x,p.y,p.s*4,0,7);g.fill()}
+      else if(p.k==="cloud"){p.x+=p.s*.35*D;g.fillStyle=hero&&V<=today?"rgba(255,255,255,.13)":"rgba(255,255,255,.45)";const q=p.s*46;g.beginPath();g.arc(p.x,p.y,q*.7,0,7);g.arc(p.x+q*.9,p.y-q*.25,q,0,7);g.arc(p.x+q*1.9,p.y,q*.75,0,7);g.fill();if(p.x>w+60)p.x=-q*3;continue}
+      else if(p.k==="star"){g.fillStyle=`rgba(255,255,255,${.5+.3*Math.sin(p.a*.6+p.x)})`;g.fillRect(p.x,p.y,p.s*2,p.s*2);continue}
+      if(p.y>h+15){p.y=-12;p.x=Math.random()*w}if(p.y<-15)p.y=h+10;if(p.x>w+15)p.x=-10;if(p.x<-15)p.x=w+10;
+    }
+    P=P.filter(p=>!p.dead||p.o>0);g.globalAlpha=1;
+    const snow=kinds.some(q=>q[0]==="snow");pile=mv?Math.max(0,Math.min(26,pile+(snow?.03:-.12))):snow?26:0;
+    if(hero&&pile>0){g.fillStyle="rgba(250,252,255,.93)";g.beginPath();g.moveTo(0,h);for(let x=0;x<=w+12;x+=12)g.lineTo(x,h-pile*(.75+.25*Math.sin(x*.018)+.12*Math.sin(x*.05)));g.lineTo(w,h);g.fill()}
+    if(hero){rip=rip.filter(r=>(r.r+=.7*D)<20);for(const r of rip){g.strokeStyle=`rgba(${V>today?"70,100,140":"225,238,255"},${.7*(1-r.r/20)})`;g.beginPath();g.ellipse(r.x,r.y,r.r,r.r*.3,0,0,7);g.stroke()}}
+  };
+}
+const partsFor=w=>[...(["part","cloud","fog","rain","storm","snow"].includes(w)?[["cloud"]]:[]),...(w==="rain"||w==="storm"?[["rain"]]:w==="snow"?[["snow"]]:[])];
+const skyScene=scene($("skycv"),()=>{const p=partsFor(kindFor(tab==="today"?V:today)),q=SEASON[skyMonth()];return p.some(x=>x[0]===q[2])?p:[...p,[q[2],q[3]]]});
+const heroScene=scene($("hero").querySelector("canvas"),()=>{const w=kindFor(V),n=nightV(),q=SEASON[flip(+V.slice(5,7)-1)],open=w==="clear"||w==="part";return [...(n&&open?[["star"]]:[]),...(open?[[n?"moon":"sun"]]:[]),...partsFor(w),...(q[2]!=="snow"&&!["rain","storm","snow"].includes(w)?[[q[2],q[3]]]:[])]});
+let last=0,drawn="";
+function frame(t){
+  requestAnimationFrame(frame);
+  if(t-last<33)return;last=t;
+  if(!moving()){const q=[tab,V,month,liveKind(),innerWidth,innerHeight,$("hero").clientHeight,isNight()].join();if(q===drawn)return;drawn=q}else drawn="";
+  skyScene();heroScene();
+}
+
+
+/* ---------- controls ---------- */
+$("yedit").onclick=()=>{tab="blanket";compare=false;render();startEdit()};
+$("sreset").onclick=()=>{S.set=SET0();S.motion=null;save();render()};
+const cityText=c=>c.name+(c.area?", "+c.area:"");
+function setCity(c){
+  if(S.city&&S.city.lat===c.lat&&S.city.lon===c.lon){$("cdlg").close();return}
+  for(const q of ["temps","wx","lock"])for(const k of Object.keys(S[q]))if(!S.done[k])delete S[q][k];   // made days keep their temperatures
+  S.city=c;F={};current=null;updated=null;error="";today=todayISO();V=today;year=+today.slice(0,4);month=+today.slice(5,7)-1;
+  if(!S.start)S.start=today;
+  try{navigator.storage.persist().catch(()=>{})}catch(e){}                // ask the browser not to clear this site's data
+  save();$("cdlg").close();render();refresh();
+}
+function openCity(){
+  const first=!S.city;$("ch").textContent=first?"Welcome! Where is your blanket?":"Change city";
+  $("cintro").textContent=first?"Choose the city whose weather you want to crochet. Your blanket starts today, and you can change both later in Settings.":"Days you've marked as made keep their temperatures. All other days switch to the new city.";
+  $("ccancel").hidden=first;$("chome").hidden=!first;$("cmsg").textContent="";$("cres").replaceChildren();$("cq").value="";if(!$("cdlg").open)$("cdlg").showModal();$("cq").focus();
+}
+let cityReq=0;
+$("cform").onsubmit=async e=>{
+  e.preventDefault();const q=$("cq").value.trim(), id=++cityReq;if(q.length<2)return;
+  $("cmsg").textContent="Searching…";$("cres").replaceChildren();
+  try{
+    const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&name=${encodeURIComponent(q)}`);if(!r.ok)throw Error(r.status);
+    const l=((await r.json()).results||[]).map(x=>cleanCity({name:x.name,area:[x.admin1,x.country].filter(Boolean).join(", "),lat:x.latitude,lon:x.longitude,tz:x.timezone})).filter(Boolean);
+    if(id!==cityReq)return;
+    $("cmsg").textContent=l.length?"Pick yours:":"No city found. Check the spelling, or add the state or country, like Paris, France.";
+    $("cres").replaceChildren(...l.map(c=>el("button",{class:"btn",type:"button",on:()=>setCity(c)},el("b",{},c.name),c.area?", "+c.area:"")));
+  }catch(x){if(id===cityReq)$("cmsg").textContent="Couldn't search for cities. If you're viewing this inside the Claude app, download the file and open it in Chrome, Edge or Safari. Otherwise, check your internet connection and try again."}
+};
+$("cdlg").addEventListener("cancel",e=>{if(!S.city)e.preventDefault()});
+$("ccancel").onclick=()=>$("cdlg").close();$("citybtn").onclick=()=>openCity();
+addEventListener("keydown",e=>{if(tab==="today"&&!document.querySelector("dialog[open]")&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){if(e.key==="ArrowLeft")goDay(shift(V,-1));if(e.key==="ArrowRight")goDay(shift(V,1))}});
+function savePic(){
+  const img=new Image(), y=perOf()==="past"&&!compare?"example":"mine";
+  img.onload=()=>{const c=document.createElement("canvas");c.width=img.width;c.height=img.height;c.getContext("2d").drawImage(img,0,0);c.toBlob(b=>{if(!b){$("msg").textContent="The picture couldn't be made in this browser. Try Chrome or Edge.";return}const a=el("a",{href:URL.createObjectURL(b),download:`temperature-blanket-${y}.png`});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})};
+  img.onerror=()=>{$("msg").textContent="The picture couldn't be made in this browser. Try Chrome or Edge."};
+  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(blanketSVG(y==="example"?"past":"mine"));
+}
+$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
+$("goto").onclick=()=>go(+today.slice(0,4),+today.slice(5,7)-1);
+$("dclose").onclick=()=>$("dlg").close();
+$("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});
+$("dlg").addEventListener("close",()=>{openDay=null;render()});
+$("save").onclick=()=>{
+  S.backup=today;save();
+  const a=el("a",{href:URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"})),download:`temperature-blanket-backup-${today}.json`});
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+$("load").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  let c=null;try{c=clean(JSON.parse(await f.text()))}catch(x){}
+  if(!c){$("msg").textContent="That file isn't a blanket backup. Choose the .json file made by Save backup.";scrollTo(0,0);return}
+  if(!confirm("Replace everything on this page with the backup?"))return;
+  if(!c.city)c.city=S.city;if(!c.start)c.start=S.start;S=c;editing=null;per=null;today=todayISO();V=today;F={};$("calcin").dataset.d="";save();render();if(S.city&&$("cdlg").open)$("cdlg").close();$("msg").textContent="Backup loaded.";scrollTo(0,0);refresh();
+};
+if(S.city&&S.view){tab=S.view.tab;per=S.view.per;compare=S.view.compare}
+if(!S.city){render();openCity()}else refresh();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
